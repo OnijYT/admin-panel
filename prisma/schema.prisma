@@ -1,0 +1,40 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  // Это поле говорит Prisma, что у категории есть список блюд
+  dishes      Dish[]   
+}
+
+model Dish {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float    // Цена (число с плавающей точкой)
+  image       String?  // Ссылка на изображение
+  
+  // Настройка связи с категорией
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id          Int      @id @default(autoincrement())
+  customerName String
+  phone       String
+  items       String   // Здесь будем хранить список блюд строкой
+  totalPrice  Float
+  status      String   @default("New") // Возможные: New, Cooking, Ready, Delivered
+  createdAt   DateTime @default(now()) // Автоматически ставит текущее время
+}
